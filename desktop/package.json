@@ -1,68 +1,97 @@
 {
-  "name": "redact-desktop",
-  "productName": "Redact",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Redact desktop app (Windows, macOS, Linux). Wraps the same web build as the website; everything stays on the device.",
-  "author": {
-    "name": "Redact contributors",
-    "email": "redact@users.noreply.github.com"
-  },
-  "homepage": "https://github.com/purysho/Redact",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/purysho/Redact.git"
-  },
-  "license": "MIT",
-  "main": "main.cjs",
-  "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder",
-    "dist:win": "electron-builder --win",
-    "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
-  },
-  "devDependencies": {
-    "electron": "45.8.0",
-    "electron-builder": "26.18.1"
-  },
-  "build": {
-    "appId": "app.redact.desktop",
-    "productName": "Redact",
-    "artifactName": "Redact-${version}-${os}-${arch}.${ext}",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["main.cjs", "preload.cjs", "renderer/**/*"],
-    "win": {
-      "icon": "build/icon.png",
-      "target": [{ "target": "nsis", "arch": ["x64"] }]
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false,
-      "shortcutName": "Redact"
-    },
-    "mac": {
-      "icon": "build/icon.png",
-      "category": "public.app-category.education",
-      "target": [
-        { "target": "dmg", "arch": ["x64", "arm64"] },
-        { "target": "zip", "arch": ["x64", "arm64"] }
-      ]
-    },
-    "dmg": { "title": "Redact ${version}" },
-    "linux": {
-      "icon": "build/icon.png",
-      "category": "Education",
-      "maintainer": "Redact contributors <redact@users.noreply.github.com>",
-      "synopsis": "Retrieval-practice studio for teachers",
-      "description": "Turn vocabulary lists, documents and photographs into retrieval-practice activities you can project. Local-first, no student accounts.",
-      "desktopName": "redact.desktop",
-      "syncDesktopName": true,
-      "target": ["AppImage", "deb"]
-    }
-  }
+    "name":  "redact-desktop",
+    "productName":  "Redact",
+    "version":  "1.0.0",
+    "private":  true,
+    "description":  "Redact desktop app (Windows, macOS, Linux). Wraps the same web build as the website; everything stays on the device.",
+    "author":  {
+                   "name":  "Redact contributors",
+                   "email":  "redact@users.noreply.github.com"
+               },
+    "homepage":  "https://github.com/purysho/Redact",
+    "repository":  {
+                       "type":  "git",
+                       "url":  "https://github.com/purysho/Redact.git"
+                   },
+    "license":  "MIT",
+    "main":  "main.cjs",
+    "scripts":  {
+                    "start":  "electron .",
+                    "dist":  "electron-builder",
+                    "dist:win":  "electron-builder --win",
+                    "dist:mac":  "electron-builder --mac",
+                    "dist:linux":  "electron-builder --linux"
+                },
+    "devDependencies":  {
+                            "electron":  "45.8.0",
+                            "electron-builder":  "26.18.1"
+                        },
+    "build":  {
+                  "appId":  "app.redact.desktop",
+                  "productName":  "Redact",
+                  "artifactName":  "Redact-${version}-${os}-${arch}.${ext}",
+                  "directories":  {
+                                      "output":  "release",
+                                      "buildResources":  "build"
+                                  },
+                  "files":  [
+                                "main.cjs",
+                                "preload.cjs",
+                                "renderer/**/*"
+                            ],
+                  "win":  {
+                              "icon":  "build/icon.png",
+                              "target":  [
+                                             {
+                                                 "target":  "nsis",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             }
+                                         ]
+                          },
+                  "nsis":  {
+                               "oneClick":  true,
+                               "perMachine":  false,
+                               "createDesktopShortcut":  true,
+                               "createStartMenuShortcut":  true,
+                               "runAfterFinish":  true,
+                               "deleteAppDataOnUninstall":  false,
+                               "shortcutName":  "Redact"
+                           },
+                  "mac":  {
+                              "icon":  "build/icon.png",
+                              "category":  "public.app-category.education",
+                              "target":  [
+                                             {
+                                                 "target":  "dmg",
+                                                 "arch":  [
+                                                              "x64",
+                                                              "arm64"
+                                                          ]
+                                             },
+                                             {
+                                                 "target":  "zip",
+                                                 "arch":  [
+                                                              "x64",
+                                                              "arm64"
+                                                          ]
+                                             }
+                                         ]
+                          },
+                  "dmg":  {
+                              "title":  "Redact ${version}"
+                          },
+                  "linux":  {
+                                "icon":  "build/icon.png",
+                                "category":  "Education",
+                                "maintainer":  "Redact contributors \u003credact@users.noreply.github.com\u003e",
+                                "synopsis":  "Retrieval-practice studio for teachers",
+                                "description":  "Turn vocabulary lists, documents and photographs into retrieval-practice activities you can project. Local-first, no student accounts.",
+                                "target":  [
+                                               "AppImage",
+                                               "deb"
+                                           ]
+                            }
+              }
 }
