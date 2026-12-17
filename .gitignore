@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+desktop/node_modules/
+
+# build output
+dist/
+desktop/renderer/
+desktop/release/
+desktop/lib/
+test-results/
+coverage/
+*.tsbuildinfo
+
+# generated runtime assets (rebuilt by `npm run ocr:assets` — only the fflate loader is committed)
+public/ocr/
+public/vendor/pdf.mjs
+public/vendor/pdf.worker.min.mjs
+public/vendor/.gitkeep
+
+# working material that is not part of the app (build blueprint, screenshots)
+uploads/
+
+# env & secrets — never commit keys
+.env
+.env.*
+.dev.vars
+!.env.example
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

@@ -1,0 +1,14 @@
+{
+  "name": "Redact — Remember what disappears.",
+  "short_name": "Redact",
+  "description": "Turn vocabulary lists, photographs and documents into retrieval-practice activities you can project. Local-first, no student accounts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFAF7",
+  "theme_color": "#FAFAF7",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

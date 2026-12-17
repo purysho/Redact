@@ -1,0 +1,18 @@
+{
+  // Redact — static assets (built to ./dist) plus a thin optional AI adapter at /api/generate.
+  // AI is OFF unless AI_API_KEY and AI_MODEL are configured as Worker secrets/vars.
+  // Never put provider keys in this file or in the client bundle.
+  "name": "redact",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [{ "binding": "KV" }],
+  "vars": {
+    "AI_DAILY_CAP": "300",
+    "AI_MODEL": ""
+  }
+}

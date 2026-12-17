@@ -1,0 +1,46 @@
+name: Build desktop installers
+
+# Push a tag such as v1.0.0 to build Windows, macOS and Linux installers and attach them to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: Installers (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build the web app into desktop/renderer
+        run: npm run desktop:prepare
+
+      - name: Install Electron and electron-builder
+        run: npm install --prefix desktop --no-audit --no-fund
+
+      - name: Build and publish installers
+        working-directory: desktop
+        shell: bash
+        run: >-
+          npx electron-builder --publish always
+          -c.publish.owner=${{ github.repository_owner }}
+          -c.publish.repo=${{ github.event.repository.name }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Unsigned builds: do not try to discover a code-signing certificate on the runner.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
