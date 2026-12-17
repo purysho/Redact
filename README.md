@@ -10,6 +10,16 @@ back.
 No student accounts. No analytics. Nothing leaves the device unless you explicitly configure the optional AI
 sentence endpoint on your own server (it is **off** by default and no AI adapter ships enabled).
 
+## Download
+
+[![Download for Windows x64](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/purysho/Redact/releases/latest/download/Redact-1.0.0-win-x64.exe)
+[![Download for macOS Apple silicon](https://img.shields.io/badge/Download-macOS%20Apple%20silicon-333333?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/purysho/Redact/releases/latest/download/Redact-1.0.0-mac-arm64.dmg)
+[![Download for macOS Intel](https://img.shields.io/badge/Download-macOS%20Intel-333333?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/purysho/Redact/releases/latest/download/Redact-1.0.0-mac-x64.dmg)
+[![Download for Linux AppImage](https://img.shields.io/badge/Download-Linux%20AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/purysho/Redact/releases/latest/download/Redact-1.0.0-linux-x86_64.AppImage)
+[![Download for Linux .deb](https://img.shields.io/badge/Download-Linux%20.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/purysho/Redact/releases/latest/download/Redact-1.0.0-linux-amd64.deb)
+
+Windows is a one-click installer. macOS and Linux builds are not code-signed yet, so the first launch shows a warning — see [About the warnings](#installers-from-github-releases). Older versions and the macOS `.zip` builds are on the [Releases page](https://github.com/purysho/Redact/releases).
+
 ## Screenshots
 
 All screenshots are of the real production build, captured on the sample lesson ("Emergency words").
