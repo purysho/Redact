@@ -8,6 +8,7 @@ import { createSampleLesson } from './core/sample';
 import { emptySession, reconcileSession } from './core/session';
 import { DEFAULT_SETTINGS, type Lesson, type Session, type UiLocale } from './core/types';
 import { importFiles, type OcrLangChoice } from './import';
+import { RELEASES_URL } from './config';
 import { describeImportErrors, downloadTextFile, exportAllJson, exportLessonJson, importBackupJson, safeFilename } from './storage/backup';
 import { store, type StorageMode } from './storage/db';
 import { loadPrefs, savePrefs } from './storage/prefs';
@@ -545,6 +546,18 @@ export default function App() {
               <span>{t('download.linuxHint')}</span>
             </div>
           </div>
+          {RELEASES_URL ? (
+            <div className="row">
+              <a className="btn btn-primary" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+                <IconDownload size={18} /> {t('download.getFrom')}
+              </a>
+              <a className="link-btn" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+                {t('download.releases')} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          ) : (
+            <p className="faint">{t('download.noBuild')}</p>
+          )}
           <p className="faint">{t('download.note')}</p>
           <p className="faint">{t('download.offline')}</p>
         </Modal>

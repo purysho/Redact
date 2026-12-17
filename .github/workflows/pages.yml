@@ -28,7 +28,10 @@ jobs:
       - run: npm ci
 
       # `base: './'` in vite.config.ts makes the same build work at a project-site URL such as /Redact/.
+      # VITE_GITHUB_REPO lets the in-app "Install Redact on your computer" dialog link to this repo's Releases.
       - run: npm run build
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
 
       - uses: actions/configure-pages@v5
 

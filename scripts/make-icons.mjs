@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Draw the Redact app icons (public/icons/icon-192.png, icon-512.png) with no dependencies.
+ * Draw the Redact app icons (public/icons/icon-192.png, icon-512.png, icon-1024.png) with no dependencies.
+ * The 1024 px file is what electron-builder turns into the Windows .ico and the macOS .icns.
  * The mark is the same as public/favicon.svg: three redaction bars on ink, the last one breaking out in lime.
  * Shapes are rasterised at 4× and box-filtered down for clean edges.
  */
@@ -138,7 +139,7 @@ function drawIcon(size) {
 }
 
 mkdirSync(OUT, { recursive: true });
-for (const size of [192, 512]) {
+for (const size of [192, 512, 1024]) {
   const png = drawIcon(size);
   writeFileSync(join(OUT, `icon-${size}.png`), png);
   console.log(`[redact] wrote public/icons/icon-${size}.png (${png.length} bytes)`);

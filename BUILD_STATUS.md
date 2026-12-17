@@ -2,7 +2,14 @@
 
 Source of truth for what exists, what is verified, and what is not. Updated 2026-12-17.
 
-## State: v1.0 feature-complete for the P0 web app; desktop installers and AI adapter not built yet
+## State: v1.0 feature-complete for the P0 web app; desktop installer pipeline written but not yet run; AI adapter not built
+
+Last checks (Linux VM, after the screenshot work): `tsc --noEmit` exit 0, Vitest 111/111, `npm run build` exit 0
+(`sw.js` precaches 12 files), `npm run screenshots` exit 0. README screenshots (`docs/screenshots/01-home.png` …
+`06-cloze.png`, 1440×900) and `docs/social-preview.png` (1280×640) were captured from the production build with
+headless Chromium (`scripts/capture-screenshots.mjs`, `playwright-core` 1.66.0 installed with `--no-save`) and
+inspected: toast-free, Chinese hint glyphs render, the progressive card hides the target word. The 1024 px icon
+is generated (`npm run icons`) and the release/download-dialog work from the previous turn is included.
 
 The web app builds, is covered by unit tests, and was exercised in a browser preview. The Electron shell and
 GitHub Actions workflows are written but have not been run in CI or used to produce installers. AI sentence writing
@@ -34,10 +41,18 @@ is not implemented.
   IndexedDB; not verified across real browser restarts.
 - **Service worker / PWA install**: `sw.js` is generated at build time; offline reload and "Install app" were not
   tested in a browser.
-- **Electron desktop shell** (`desktop/`): main process, preload, electron-builder config (NSIS, DMG x64/arm64,
-  AppImage, deb) and `scripts/prepare-desktop.mjs` are written; Electron is not installed in the build workspace,
-  so `npm run desktop:prepare`, `npm start` and `npm run dist` have not been run, and no installer exists yet.
+- **Electron desktop shell** (`desktop/`): main process, preload, electron-builder config (one-click NSIS, DMG +
+  zip for x64/arm64, AppImage + deb, 1024 px icon) and `scripts/prepare-desktop.mjs` are written and the prepare
+  step runs; Electron is not installed in the build workspace, so `npm start` and `npm run dist` have never been
+  run and no installer exists yet.
 - **GitHub workflows**: `.github/workflows/{ci,pages,release}.yml` are written but have never run on GitHub.
+  `release.yml` builds on a `v*` tag or manual dispatch: a matrix job builds the Windows NSIS installer, macOS
+  DMG/zip (x64 + arm64) and Linux AppImage/deb without publishing, then a single job creates or updates the GitHub
+  Release and attaches the files using the preinstalled `gh` CLI. Config was reviewed by hand only; the first run
+  on GitHub is the real test.
+- **In-app download dialog link**: when built with `VITE_GITHUB_REPO=owner/repo` (set automatically by the Pages and
+  Release workflows) the "Install Redact on your computer" dialog links to the repository's Releases page. The
+  empty-URL fallback was seen in the preview; the link branch was not exercised in a browser.
 
 ## Not built
 

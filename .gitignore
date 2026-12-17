@@ -26,6 +26,9 @@ uploads/
 .dev.vars
 !.env.example
 
+# locally saved source archives
+redact-*-source.zip
+
 # editor / OS
 .DS_Store
 Thumbs.db

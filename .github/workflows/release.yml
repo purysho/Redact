@@ -1,16 +1,25 @@
 name: Build desktop installers
 
-# Push a tag such as v1.0.0 to build Windows, macOS and Linux installers and attach them to a GitHub Release.
+# One push = three installers. Trigger it by pushing a version tag (e.g. v1.0.0) or from the Actions tab
+# ("Run workflow"). Each OS runner builds its own installer, then one job attaches them all to a GitHub Release:
+#   Windows  Redact-<version>-win-x64.exe                 (one-click NSIS installer, installs per user)
+#   macOS    Redact-<version>-mac-arm64.dmg / -mac-x64.dmg (plus .zip builds)
+#   Linux    Redact-<version>-linux-x86_64.AppImage and .deb
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  desktop:
-    name: Installers (${{ matrix.os }})
+  build:
+    name: Build (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -29,18 +38,70 @@ jobs:
 
       - name: Build the web app into desktop/renderer
         run: npm run desktop:prepare
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
 
       - name: Install Electron and electron-builder
         run: npm install --prefix desktop --no-audit --no-fund
 
-      - name: Build and publish installers
+      - name: Build installer (no publish yet)
         working-directory: desktop
         shell: bash
-        run: >-
-          npx electron-builder --publish always
-          -c.publish.owner=${{ github.repository_owner }}
-          -c.publish.repo=${{ github.event.repository.name }}
+        run: npx electron-builder --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Unsigned builds: do not try to discover a code-signing certificate on the runner.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Collect installer files
+        shell: bash
+        run: |
+          mkdir -p release-files
+          shopt -s nullglob
+          for f in desktop/release/*.exe desktop/release/*.dmg desktop/release/*.zip desktop/release/*.AppImage desktop/release/*.deb; do
+            cp "$f" release-files/
+          done
+          ls -lh release-files
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.os }}
+          path: release-files/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: release-files
+          merge-multiple: true
+
+      - name: Work out the release tag
+        id: tag
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=v$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create the release if it does not exist yet
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Redact ${TAG#v}" --generate-notes
+          fi
+
+      - name: Attach the installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: gh release upload "$TAG" release-files/* --clobber

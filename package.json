@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/make-icons.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
     "desktop:prepare": "node scripts/prepare-desktop.mjs",
     "verify": "npm run typecheck && npm run test && npm run build"
   },

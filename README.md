@@ -5,8 +5,22 @@ browser. Paste a vocabulary list, upload a document or photograph a textbook pag
 sentences — then project them in a dark, keyboard-driven presentation where words vanish and students bring them
 back.
 
+![Redact — progressive disappearance in presentation mode, with a Chinese hint](docs/social-preview.png)
+
 No student accounts. No analytics. Nothing leaves the device unless you explicitly configure the optional AI
 sentence endpoint on your own server (it is **off** by default and no AI adapter ships enabled).
+
+## Screenshots
+
+All screenshots are of the real production build, captured on the sample lesson ("Emergency words").
+
+| Home | Review |
+| --- | --- |
+| ![Home: paste, upload, scan, or try the sample lesson](docs/screenshots/01-home.png) | ![Review: editable vocabulary bank with terms, meanings and word types](docs/screenshots/02-review.png) |
+| **Sentences** | **Choose an activity** |
+| ![Sentences: level, tense, topic and spelling settings with editable offline-template sentences](docs/screenshots/03-sentences.png) | ![Present: choose between mark text, vocabulary cloze, progressive disappearance and sentence reconstruction](docs/screenshots/04-chooser.png) |
+| **Progressive disappearance** | **Vocabulary cloze** |
+| ![Presentation: a sentence with the target word and another word hidden, and a Simplified Chinese hint below](docs/screenshots/05-progressive.png) | ![Presentation: vocabulary cloze hiding the target word, with the hint visible](docs/screenshots/06-cloze.png) |
 
 ## What it does
 
@@ -47,6 +61,23 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build locally. |
 | `npm run desktop:prepare` | Build the web app and copy it into `desktop/renderer` for the Electron shell. |
 | `npm run icons` | Regenerate the PNG app icons. |
+| `npm run screenshots` | Re-capture the README screenshots and the social preview from the production build (see below). |
+
+### Refreshing the screenshots
+
+`docs/screenshots/*.png` and `docs/social-preview.png` are produced by `scripts/capture-screenshots.mjs`, which
+builds the app, serves it with `vite preview` and drives the sample lesson in a headless Chromium. Playwright is not
+a project dependency; install it only when you want to re-capture:
+
+```bash
+npm install --no-save playwright-core
+npx playwright-core install chromium-headless-shell
+npm run screenshots
+```
+
+On a minimal Linux machine the browser also needs `libatk-bridge2.0-0` and a CJK font (for example
+`fonts-wqy-zenhei`) so the Chinese hints render. To set the repository's **Social preview** image on GitHub, open
+the repository → *Settings* → *Social preview* and upload `docs/social-preview.png` (1280 × 640).
 
 ## Offline support
 
@@ -85,24 +116,52 @@ See [SECURITY.md](SECURITY.md) for reporting a vulnerability.
 
 ## Desktop app (Electron)
 
-`desktop/` contains an Electron shell that wraps the same web build.
+The desktop app is the same web build inside an Electron shell, with the PDF and OCR engines bundled so nothing
+needs to be downloaded at first use.
+
+### Installers from GitHub Releases
+
+Pushing one version tag builds all three installers and attaches them to a GitHub Release
+(`.github/workflows/release.yml`). **Actions → Build desktop installers → Run workflow** does the same without a
+tag. Download them from the repository's **Releases** page:
+
+| OS | File | Notes |
+| --- | --- | --- |
+| Windows 10/11 (x64) | `Redact-<version>-win-x64.exe` | One-click installer for the current user; no admin prompt, no options to click through. |
+| macOS (Apple silicon) | `Redact-<version>-mac-arm64.dmg` | Open the DMG and drag Redact to Applications. |
+| macOS (Intel) | `Redact-<version>-mac-x64.dmg` | Same. |
+| Linux (x64) | `Redact-<version>-linux-x64.AppImage` | `chmod +x Redact-*.AppImage` and run it. |
+| Debian/Ubuntu | `Redact-<version>-linux-x64.deb` | `sudo apt install ./Redact-<version>-linux-x64.deb`. |
+
+A `.zip` build is published for macOS as well (handy for managed Macs and future auto-updates).
+
+**About the warnings.** The builds are not code-signed, so the first launch shows a warning:
+
+- **Windows:** *"Windows protected your PC"* → **More info → Run anyway**.
+- **macOS:** right-click (or Control-click) the app → **Open** → **Open**; or *System Settings → Privacy &
+  Security → Open Anyway*. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Redact.app`.
+
+These warnings go away only with paid Apple Developer ID / Windows code-signing certificates, which can be added
+later as repository secrets without changing the workflow.
+
+### Building the desktop app locally
 
 ```bash
 npm run desktop:prepare
 cd desktop
 npm install
 npm start            # run the app locally
-npm run dist         # build an installer for the current OS (needs the desktop dependencies installed)
+npm run dist         # build an installer for the current OS
 ```
-
-Installers are built in CI when you push a tag such as `v1.0.0` (`.github/workflows/release.yml`):
-
-- Windows — NSIS installer (x64)
-- macOS — DMG (Intel and Apple silicon), unsigned
-- Linux — AppImage and `.deb` (x64)
 
 The desktop shell has no Node.js access in the page, blocks navigation away from the bundled files, opens external
 links in the system browser, and denies all permission requests except the camera (for scanning).
+
+### Linking the website to the downloads
+
+The "Install Redact on your computer" dialog links to `https://github.com/<owner>/<repo>/releases/latest` when the
+app is built with `VITE_GITHUB_REPO=owner/repo`. Both the Pages and the Release workflows set this automatically;
+for local builds it is empty and the dialog explains that no release exists yet.
 
 ## Deployment
 
@@ -122,7 +181,8 @@ src/ui/         React views: Home, Review, Generate, Present and dialogs
 src/i18n/       en-GB and zh-Hans dictionaries
 server/         optional Worker entry point (AI disabled)
 desktop/        Electron main/preload and electron-builder config
-scripts/        runtime asset copying, icons, desktop preparation, build helpers
+scripts/        runtime asset copying, icons, desktop preparation, screenshot capture, build helpers
+docs/           README screenshots and the GitHub social preview
 tests/unit/     Vitest suites
 ```
 
